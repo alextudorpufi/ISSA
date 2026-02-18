@@ -1,0 +1,83 @@
+Presentation commands for CarSharing demo
+
+Preparation (once per machine):
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+
+Recommended 4-terminal flow (clean, simple demo):
+
+# Terminal 1: Start network backend (pre-seeds VIN12345 and VIN98765)
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+source .venv/bin/activate
+python3 server_network.py
+
+# Terminal 2: Run a car agent for VIN12345
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+source .venv/bin/activate
+python3 car_agent.py VIN12345 "Strada Palat, Iasi"
+
+# Terminal 3: Client A (interactive)
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+source .venv/bin/activate
+python3 client_agent.py Client_001
+# In REPL: login John B123456
+# then: query
+# then: start VIN12345
+
+# Terminal 4: Client B (interactive)
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+source .venv/bin/activate
+python3 client_agent.py Client_002
+# In REPL: login Alice A987654
+# then: query
+# try: start VIN98765
+
+3-terminal alternative (server background + one car agent + two client windows):
+
+# Terminal A: start server in background
+cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+source .venv/bin/activate
+python3 server_network.py & disown
+
+# Terminal B: car agent
+python3 car_agent.py VIN12345 "Strada Palat, Iasi"
+
+# Terminal C and D: client REPLs (as above)
+
+Simulate user closing doors (if end rental is denied):
+curl -X POST http://127.0.0.1:5000/car/state -H "Content-Type: application/json" \
+  -d '{"vin":"VIN12345","state":{"doors_closed":true,"lights_off":true}}'
+
+Optional: run both car agents so both cars poll commands:
+python3 car_agent.py VIN12345 "Strada Palat, Iasi"
+python3 car_agent.py VIN98765 "Copou, Iasi"
+
+Quick demo script (sequence you can run manually):
+1) Start server
+2) Start car agent for VIN12345
+3) Client_001: login John B123456
+4) Client_001: query
+5) Client_001: start VIN12345    # car agent will print unlocking
+6) Client_001: end VIN12345      # likely denied while doors open
+7) Either: use curl to set doors_closed true OR edit car agent terminal to simulate closing
+8) Client_001: end VIN12345      # now succeeds; car agent will print locking
+
+Notes:
+- Use absolute paths above to ensure you're in the correct folder during the presentation.
+- If your system blocks `pip install` globally, create the virtualenv and install inside it as shown.
+- The server is reachable at http://127.0.0.1:5000
+
+Extra test cases (session & concurrency checks):
+
+# Test: same user (license) cannot login from two terminals
+# Terminal 1: client_agent.py Client_A -> in REPL: login DemoUser DUPLICATE
+# Terminal 2: client_agent.py Client_B -> in REPL: login DemoUser DUPLICATE
+# Expected: second login returns error JSON with payload.error = "User already in use."
+
+# Test: same car cannot be rented twice
+# Terminal 1: client_agent.py Client_1 -> login U1 L1; start VIN22222  # expect success
+# Terminal 2: client_agent.py Client_2 -> login U2 L2; start VIN22222  # expect failure: "Car already in use."
+
+Use the automated test script `automated_test.py` to run these checks against a running server.
