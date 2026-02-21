@@ -19,7 +19,7 @@ def poll_commands(vin):
 
 
 def update_state(vin, state, is_rented=None):
-    payload = {'vin': vin, 'state': state}
+    payload = {'vin': vin, 'state': state, 'source': 'car_agent'}
     if is_rented is not None:
         payload['is_rented'] = is_rented
     requests.post(f"{SERVER}/car/state", json=payload)

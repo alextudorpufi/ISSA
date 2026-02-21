@@ -1,75 +1,122 @@
-# CarSharing Demo (Networked)
+# CarSharing Networked Project
 
-Small demo showing a backend, car agents and client agents for a car-sharing flow.
+Backend-server, client app agent, and car telematics agent for a message-driven car-sharing flow.
 
-Files added in this demo:
+## Project Files
 
-- `server_network.py` — Flask-based network backend (pre-seeds multiple cars/clients).
-- `car_agent.py` — car telematics agent; registers with server and polls commands.
-- `client_agent.py` — interactive client REPL to send messages to the server.
-- `requirements.txt` — Flask + requests.
-- `presentation_commands.txt` — ready-to-run commands for demos.
-- `automated_test.py` — automated checks for session and concurrency errors.
+- `server_network.py`: Flask backend (message protocol + car state/rental rules).
+- `client_agent.py`: CLI phone app agent (`login`, `query`, `start`, `end`, `close`).
+- `car_agent.py`: Telematics agent (registers car and applies queued lock/unlock commands).
+- `automated_test.py`: HTTP integration tests for protocol/constraints.
+- `requirements.txt`: Python dependencies.
 
-Quick setup
+## Message Protocol
 
-1. Open a terminal in the project folder:
+Every `/handle_request` message includes:
+
+- `client_id`
+- `msg_id`
+- `payload` (JSON object)
+
+`msg_id` mapping:
+
+- `0`: register/login
+- `1`: query cars available
+- `2`: start rental
+- `3`: end rental
+- `4`: success response
+- `5`: error response
+
+Response schema is consistent:
+
+- Success (`msg_id=4`): `payload = { "ok": true, "data": {...} }` or `payload = { "ok": true, "info": "..." }`
+- Error (`msg_id=5`): `payload = { "ok": false, "error": { "code": "...", "message": "...", "recommended_action": "..."? } }`
+
+## Setup
+
+### Windows (PowerShell)
+
+```powershell
+cd c:\ISSA\ISSA\L01-02-CarSharing\Project
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+### macOS (zsh/bash)
 
 ```bash
-cd /Users/alextudor/Desktop/work/ISSA/L01-02-CarSharing/Project
+cd /path/to/ISSA/L01-02-CarSharing/Project
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-Running the demo (recommended, separate terminals)
+## Run End-to-End (3 processes)
 
-- Terminal 1: Start the network backend (it seeds several cars)
+Open 3 terminals in `L01-02-CarSharing/Project`.
+
+1. Start backend:
 
 ```bash
 python3 server_network.py
 ```
 
-- Terminal 2: Start a car agent (example VIN12345)
+Expected startup line:
+`Starting network backend on http://127.0.0.1:5000`
+
+2. Start car telematics:
 
 ```bash
-python3 car_agent.py VIN12345 "Strada Palat, Iasi"
+python3 car_agent.py VIN12345 "Campus Parking"
 ```
 
-- Terminal 3/4: Start client agents (interactive)
+Expected line:
+`Car agent running for VIN12345. Polling for commands...`
+
+3. Start client phone app:
 
 ```bash
 python3 client_agent.py Client_001
-python3 client_agent.py Client_002
-# REPL commands: login <Name> <License>, query, start <VIN>, end <VIN>
 ```
 
-Automated tests
+## Demo Script (required chain)
 
-1. Ensure the server is running.
-2. Run:
+In client REPL:
+
+1. `login Alice A123456 2000-01-01`
+2. `query`
+3. `start VIN12345`
+4. `end VIN12345`  
+Expected: `msg_id=5`, `error.code=CAR_STATE_INVALID`, and `error.recommended_action`
+5. `close VIN12345`  
+This simulates user fixing state (`doors_closed=true`, `lights_off=true`).
+6. `end VIN12345`  
+Expected: `msg_id=4` success.
+
+## Automated Tests
+
+Keep server running, then execute:
 
 ```bash
 python3 automated_test.py
 ```
 
-This script checks two behaviors:
+Coverage includes:
 
-- same license cannot be logged in from two different client IDs (error: "User already in use.")
-- same car cannot be rented concurrently (error: "Car already in use.")
+- register/login validation (adult, underage, invalid birthdate, invalid license)
+- start rental denied if no prior query
+- end rental denied for non-renter
+- end rental returns `msg_id=5` with `recommended_action` when state is unsafe
+- successful flow returns `msg_id=4`
 
-Presentation commands
-See `presentation_commands.txt` for a step-by-step sequence and extra test case instructions.
+`login` accepts:
 
-Notes / Behavior changes
+- `login <Name> <License> <Birthdate YYYY-MM-DD>`
+- Backward-compatible: `login <Name> <License>` then prompted for birthdate.
 
-- The server tracks sessions by license number to prevent duplicate physical-user logins.
-- The server returns clearer errors for attempted double-rentals and session conflicts.
-- You can run multiple `car_agent.py` instances to simulate multiple active cars.
+## Troubleshooting
 
-Troubleshooting
-
-- If `pip install` fails on macOS due to an externally-managed Python, create and use a virtualenv as shown above.
-- Server runs at `http://127.0.0.1:5000` by default.
-
-If you want, I can add a `make test` or `tmux` script to run the server + agents + tests with one command.
+- If `requests` is missing: `python -m pip install requests`
+- If `flask` is missing: `python -m pip install flask`
+- If port `5000` is busy, stop old server processes and rerun.

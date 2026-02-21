@@ -13,7 +13,7 @@ def send_message(client_id, msg_id, payload=None):
 
 
 def repl(client_id):
-    print(f"Client agent running as {client_id}. Commands: login, query, start <VIN>, end <VIN>, exit")
+    print(f"Client agent running as {client_id}. Commands: login <Name> <License> <Birthdate>, query, start <VIN>, close <VIN>, end <VIN>, exit")
     while True:
         try:
             s = input('> ').strip()
@@ -25,11 +25,15 @@ def repl(client_id):
         cmd = parts[0].lower()
         if cmd == 'login':
             if len(parts) < 3:
-                print('Usage: login <Name> <License>')
+                print('Usage: login <Name> <License> <Birthdate YYYY-MM-DD>')
                 continue
             name = parts[1]
             license_num = parts[2]
-            resp = send_message(client_id, 0, {'personal_details': {'name': name, 'license': license_num}})
+            if len(parts) >= 4:
+                birthdate = parts[3]
+            else:
+                birthdate = input('Birthdate (YYYY-MM-DD): ').strip()
+            resp = send_message(client_id, 0, {'personal_details': {'name': name, 'license': license_num, 'birthdate': birthdate}})
             print(resp)
         elif cmd == 'query':
             resp = send_message(client_id, 1)
