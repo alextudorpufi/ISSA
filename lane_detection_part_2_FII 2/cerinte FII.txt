@@ -1,0 +1,69 @@
+RO
+
+	1.
+		a) Rulati (SI INTELEGETI) example_producer.py si example_consumer.py.
+
+		   object_socket.py, example_producer.py si example_consumer.py trebuie sa fie in acelasi folder.
+
+		   Atentie sa aveti fisierul .mp4 in locatia mentionata in example_producer.py linia 8.
+		   ("." se refera la folderul de unde rulati example_producer.py)
+
+		b) Veti observa ca cele 2 fisiere de mai sus nu folosesc socketuri in mod direct.
+		   Ele folosesc object_socket.py. Acesta este un mic library creat pentru a va oferi experienta de
+		   a lucra cu cod complet si functional dar scris de altcineva (in cazul aceasta de catre noi) care 
+		   poate nu mai lucreaza in aceasi companie asa ca nu va poate raspunde la eventuale intrebari.
+
+		   Adaugati documentatie functiilor din object_socket.py dupa standardul google:
+		   https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html
+		   Evident pentru aceasta cerinta va trebui sa cititi si intelegeti atat object_socket.py cat si
+		   standardul google pentru documentatie (din care posibil sa va punem intrebari).
+
+	2. Folositi object_socket.py (si exemplele example_producer.py si example_consumer.py) pentru a
+	   face codul de la acest laborator (codul de lane detection) sa citeasca fisierul .mp4 intr-un
+	   program python, care sa trimita fiecare frame la un alt program python care va face procesarea.
+
+	   Cu alte cuvinte veti avea un fisier unde veti face video.read() si un altul unde va fi tot
+	   algoritmul de lane detection. Citirea si procesarea video-ului se vor face in 2 fisiere separate.
+
+	3. Faceti afisarea finala a video-ului procesat sa ruleze intr-un program python separat (similar cu ex. precedent).
+
+	   Cu alte cuvinte veti avea un program python care va face citirea fisierului .mp4.
+	   Acesta va trimite imaginea la un alt program python ce va face procesarea.
+	   Apoi rezultatul final va fi trimis la un al treilea program python ce va face afisarea finala.
+
+	   Acest lucru se apropie destul de mult de modul in care un workflow similar se realizeaza pe un autovehicul.
+
+EN
+
+	1.
+		a) Run (AND UNDERSTAND) example_producer.py and example_consumer.py.
+
+		   object_socket.py, example_producer.py and example_consumer.py should be in the same folder.
+
+		   Pay attention and have the .mp4 file in the location mentioned in example_producer.py line 8.
+		   ("." is the working dir of example_producer.py)
+
+		b) The 2 files do not use sockets directly. They use object_socket.py. 
+		   This is a small library written by us to give you the experience of integrating and having to 
+		   understand code written by someone else, someone who may not work in the same company anymore 
+		   so you cannot ask them stuff about the code.
+		
+		   Add docstrings to the functions in object_socket.py using the google standard:
+		   https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html
+		   Evidently, for this exercise you will need to read and understand both object_socket.py and the
+		   google documentation standard (from which we may ask you questions).
+
+	2. Use object_socket.py (and the examples) to make the lane detection project read each frame of the .mp4 
+	   file in one process and then send it to another python process (via sockets) for the actual processing.
+
+	   In other words you will have a python file where you will read each frame of the video, and another 
+	   python file with the actual processing.
+
+	3. Make the final display of the processed video run in a separate python program (similar to the previous exercise).
+
+	   In other words you will have a python program that will read the .mp4 file.
+	   This program will then send the video frames to a 2nd program that will do the processing.
+	   And then the processed result will be send to a 3rd program that will do the final display.
+
+	   This workflow is close to how this problem is approached when running your code inside a vehicle.
+
